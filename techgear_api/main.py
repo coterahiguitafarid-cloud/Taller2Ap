@@ -6,6 +6,7 @@ from fastapi import FastAPI
 from techgear_api.database import close_mongo_connection, connect_to_mongo
 from techgear_api.routers.orders import router as orders_router
 from techgear_api.routers.products import router as products_router
+from techgear_api.web import router as web_router
 
 
 @asynccontextmanager
@@ -19,12 +20,16 @@ async def lifespan(_: FastAPI) -> AsyncIterator[None]:
 
 app = FastAPI(
     title="TechGear API",
-    description="API de catálogo de productos y pedidos de TechGear.",
+    description=(
+        "API de catálogo de productos y pedidos de TechGear. "
+        "Tienda web disponible en /tienda."
+    ),
     version="0.1.0",
     lifespan=lifespan,
 )
 app.include_router(products_router)
 app.include_router(orders_router)
+app.include_router(web_router)
 
 
 @app.get("/", tags=["Sistema"])

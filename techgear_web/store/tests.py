@@ -102,8 +102,11 @@ class StorePagesTests(TestCase):
             f'action="{reverse("store:add_to_cart", args=[PRODUCT["id"]])}"',
         )
 
+    @patch("store.views.list_products", return_value=[PRODUCT])
     @patch("store.views.get_product", return_value={**PRODUCT, "stock": 0})
-    def test_add_to_cart_rejects_product_without_stock(self, get_product_mock) -> None:
+    def test_add_to_cart_rejects_product_without_stock(
+        self, get_product_mock, list_products_mock
+    ) -> None:
         response = self.client.post(
             reverse("store:add_to_cart", args=[PRODUCT["id"]]),
             {"product_id": PRODUCT["id"], "quantity": "1"},

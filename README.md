@@ -86,6 +86,9 @@ Build Command ni Output Directory personalizados. En la configuración de
 entorno agrega `MONGODB_URI`, `MONGODB_DATABASE` (por ejemplo, `techgear`) y
 `TECHGEAR_API_TOKEN`. No guardes estos valores en el repositorio.
 Los endpoints incluyen `/`, `/health`, `/docs`, `/api/products` y `/api/orders`.
+La tienda web se sirve desde la misma aplicación en `/tienda` (catálogo,
+carrito y pedidos); `/web` redirige a ella. El despliegue actual está en
+`https://taller2-ap.vercel.app/`.
 
 ### 2. Configurar y ejecutar Django
 
@@ -166,10 +169,13 @@ Render genera `DJANGO_SECRET_KEY` y conecta PostgreSQL. Revisa y confirma el
 costo y la disponibilidad de los planes elegidos en tu cuenta antes de crear
 los recursos.
 
-- 🌐 **Portal Django:** `https://technoco-web.onrender.com/` después del
-  despliegue.
-- ⚡ **API FastAPI:** `https://techgear-api.onrender.com/docs` después del
-  despliegue; health check en `/health`.
+- 🛍️ **Tienda en Vercel:** `https://taller2-ap.vercel.app/tienda` (catálogo,
+  carrito y pedidos).
+- ⚡ **API en Vercel:** `https://taller2-ap.vercel.app/docs`; health check en
+  `/health`.
+- 🌐 **Portal Django (opcional):** `render.yaml` lo prepara en Render como
+  `https://technoco-web.onrender.com/`, pero requiere crear los servicios y
+  configurar sus variables en la cuenta de Render.
 - 🖥️ **Vista local:** [http://127.0.0.1:8001/](http://127.0.0.1:8001/).
 - 🧪 **API local:** [documentación](http://127.0.0.1:8000/docs).
 - 🐙 **Repositorio:** [Taller2Ap en GitHub](https://github.com/coterahiguitafarid-cloud/Taller2Ap).
