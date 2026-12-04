@@ -1,9 +1,13 @@
 from contextlib import asynccontextmanager
 from collections.abc import AsyncIterator
 
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException, status
 
-from techgear_api.database import close_mongo_connection, connect_to_mongo
+from techgear_api.database import (
+    close_mongo_connection,
+    connect_to_mongo,
+    get_database,
+)
 from techgear_api.routers.orders import router as orders_router
 from techgear_api.routers.products import router as products_router
 from techgear_api.web import router as web_router
@@ -39,4 +43,18 @@ async def root() -> dict[str, str]:
 
 @app.get("/health", tags=["Sistema"])
 async def health_check() -> dict[str, str]:
+    """Liveness: Render solo necesita saber que el proceso responde."""
     return {"status": "ok"}
+
+
+@app.get("/health/db", tags=["Sistema"])
+async def health_check_database() -> dict[str, str]:
+    """Readiness: confirma que MongoDB responde."""
+    try:
+        await get_database().command("ping")
+    except Exception as exc:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="La base de datos no está disponible.",
+        ) from exc
+    return {"status": "ok", "database": "up"}

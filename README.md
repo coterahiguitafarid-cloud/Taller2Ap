@@ -39,7 +39,9 @@ techgear_web/
 src/                      Cliente CLI del proyecto original
 catalogo/                 Catálogo de vehículos del proyecto original
 test/                     Pruebas de FastAPI
-render.yaml               Configuración de despliegue de la API
+render.yaml                Despliegue de la API y la tienda en Render
+render.django.yaml         Plantilla opcional para el portal Django
+.python-version            Versión de Python usada por Render
 pyproject.toml             Punto de entrada FastAPI para Vercel
 requirements.txt           Dependencias Python para desplegar FastAPI
 ```
@@ -65,6 +67,9 @@ MONGODB_URI=mongodb+srv://<usuario>:<contraseña>@<cluster>/
 MONGODB_DATABASE=techgear
 TECHGEAR_API_TOKEN=<token-privado>
 ```
+
+También se acepta `MONGO_URL` en lugar de `MONGODB_URI` para conservar
+configuraciones anteriores.
 
 Activa el entorno y arranca la API:
 
@@ -158,38 +163,69 @@ Desde la raíz del repositorio:
 .\.venv-web\Scripts\python.exe techgear_web\manage.py test store
 .\.venv-api\Scripts\python.exe -m unittest test.test_api_auth -v
 .\.venv-api\Scripts\python.exe -m unittest test.test_api_products -v
+.\.venv-api\Scripts\python.exe -m unittest test.test_api_root test.test_web_store -v
 ```
 
 ## ☁️ Despliegue
 
-`render.yaml` prepara el portal Django, la API FastAPI y PostgreSQL en Render.
-Al crear el Blueprint, configura `MONGODB_URI` y `TECHGEAR_API_TOKEN` como
-variables secretas para la API; el portal obtiene el token de ese servicio.
-Render genera `DJANGO_SECRET_KEY` y conecta PostgreSQL. Revisa y confirma el
-costo y la disponibilidad de los planes elegidos en tu cuenta antes de crear
-los recursos.
+### API en Render (servicio principal)
 
-- 🛍️ **Tienda en Vercel:** `https://taller2-ap.vercel.app/tienda` (catálogo,
-  carrito y pedidos).
-- ⚡ **API en Vercel:** `https://taller2-ap.vercel.app/docs`; health check en
-  `/health`.
-- 🌐 **Portal Django (opcional):** `render.yaml` lo prepara en Render como
-  `https://technoco-web.onrender.com/`, pero requiere crear los servicios y
-  configurar sus variables en la cuenta de Render.
-- 🖥️ **Vista local:** [http://127.0.0.1:8001/](http://127.0.0.1:8001/).
-- 🧪 **API local:** [documentación](http://127.0.0.1:8000/docs).
-- 🐙 **Repositorio:** [Taller2Ap en GitHub](https://github.com/coterahiguitafarid-cloud/Taller2Ap).
+`render.yaml` define el servicio `t1-pyapi` en el plan gratuito. Ese servicio
+ejecuta FastAPI y la tienda integrada en `/tienda`.
 
-Después del primer despliegue, crea la cuenta administradora dentro del
-servicio web de Render:
+1. En Render abre **New > Blueprint** y conecta el repositorio
+   `coterahiguitafarid-cloud/Taller2Ap` en la rama `main`.
+2. Render detecta `render.yaml` y crea el servicio `t1-pyapi`.
+3. En la variable secreta `MONGODB_URI` pega la cadena de conexión de MongoDB
+   Atlas (la misma de tu `.env`). No la escribas en el repositorio.
+4. `MONGODB_DATABASE=techgear` ya está definido y `TECHGEAR_API_TOKEN` se
+   genera automáticamente.
+5. Aplica el Blueprint y espera a que el health check responda.
+
+URLs esperadas:
+
+- ⚡ **API y documentación:** `https://t1-pyapi.onrender.com/docs`
+- ❤️ **Health check:** `https://t1-pyapi.onrender.com/health`
+- 🛍️ **Tienda integrada:** `https://t1-pyapi.onrender.com/tienda`
+- 📦 **Productos:** `https://t1-pyapi.onrender.com/api/products`
+
+El plan gratuito suspende el servicio tras 15 minutos de inactividad; la
+primera petición después de ese tiempo puede tardar alrededor de un minuto.
+
+### Portal Django (opcional)
+
+`render.django.yaml` conserva la plantilla para desplegar también el portal
+Django y PostgreSQL. Render no la aplica automáticamente. Si la necesitas,
+copia su contenido a `render.yaml` antes de crear el Blueprint o crea los
+servicios manualmente. El portal llama a la API mediante `FASTAPI_BASE_URL` y
+comparte `TECHGEAR_API_TOKEN` con el servicio `t1-pyapi`.
+
+Si despliegas el portal, crea la cuenta administradora desde la consola del
+servicio:
 
 ```bash
 cd techgear_web
 python manage.py createsuperuser
 ```
 
-El primer arranque migra PostgreSQL automáticamente. Los archivos estáticos se
-recopilan durante la compilación y se sirven mediante WhiteNoise.
+### Despliegue anterior en Vercel
+
+La tienda y la API también están publicadas en
+`https://taller2-ap.vercel.app/` (health check en `/health`). Puedes mantenerla
+como respaldo mientras validas Render.
+
+### Seguridad
+
+- `.env` está ignorado por Git; nunca lo subas al repositorio.
+- Si una cadena de conexión de MongoDB llegó a publicarse en el historial del
+  repositorio, **rota la contraseña del usuario de Atlas** y actualiza
+  `MONGODB_URI` en Render y tu `.env` local.
+
+### Enlaces
+
+- 🖥️ **Vista local:** [http://127.0.0.1:8001/](http://127.0.0.1:8001/).
+- 🧪 **API local:** [documentación](http://127.0.0.1:8000/docs).
+- 🐙 **Repositorio:** [Taller2Ap en GitHub](https://github.com/coterahiguitafarid-cloud/Taller2Ap).
 
 ## 👤 Autoría
 
@@ -197,7 +233,8 @@ recopilan durante la compilación y se sirven mediante WhiteNoise.
 
 ## 🧩 Proyecto original
 
-`src/` contiene el cliente CLI de aprendices. `catalogo/` es una aplicación
-Django independiente para el inventario de vehículos en SQLite. Se administra
-desde la raíz con `python manage.py` y sus dependencias están en
-`requirements.txt`.
+`src/` contiene el cliente CLI de aprendices y `catalogo/` conserva restos de
+la aplicación Django de vehículos del proyecto original. El `manage.py` y
+`config/` de la raíz pertenecen a ese proyecto anterior; el portal que se usa
+actualmente es `techgear_web/`. Nada de esto interviene en el despliegue de
+Render, que solo ejecuta `techgear_api`.

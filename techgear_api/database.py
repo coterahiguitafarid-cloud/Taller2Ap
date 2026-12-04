@@ -24,7 +24,10 @@ async def connect_to_mongo() -> None:
     global client, database
 
     settings = Settings()
-    mongo_client = AsyncIOMotorClient(settings.mongodb_uri)
+    mongo_client = AsyncIOMotorClient(
+        settings.mongodb_uri,
+        serverSelectionTimeoutMS=8000,
+    )
     connected = False
     try:
         await mongo_client.admin.command("ping")
