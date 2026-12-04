@@ -173,6 +173,8 @@ Desde la raíz del repositorio:
 `render.yaml` define el servicio `t1-pyapi` en el plan gratuito. Ese servicio
 ejecuta FastAPI y la tienda integrada en `/tienda`.
 
+[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/coterahiguitafarid-cloud/Taller2Ap)
+
 1. En Render abre **New > Blueprint** y conecta el repositorio
    `coterahiguitafarid-cloud/Taller2Ap` en la rama `main`.
 2. Render detecta `render.yaml` y crea el servicio `t1-pyapi`.
