@@ -187,7 +187,9 @@ py -3.14 manage.py test store
 La forma más rápida es crear un Blueprint con el archivo
 `backend/render.yaml`:
 
-1. En Render abre **New > Blueprint** y conecta
+[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/coterahiguitafarid-cloud/Taller2Ap&path=backend/render.yaml)
+
+1. Pulsa el botón (o abre **New > Blueprint** en Render) y conecta
    `coterahiguitafarid-cloud/Taller2Ap` en la rama `main`.
 2. En **Blueprint Path** escribe `backend/render.yaml`.
 3. Aplica el Blueprint y define el secreto `MONGODB_URI` con la cadena de
