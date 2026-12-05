@@ -6,9 +6,9 @@ from bson.decimal128 import Decimal128
 from fastapi import APIRouter, Depends, HTTPException, Path, status
 from pymongo import ReturnDocument
 
-from techgear_api.auth import require_portal_token
-from techgear_api.database import get_database, get_mongo_client
-from techgear_api.models import (
+from app.auth import require_portal_token
+from app.database import get_database, get_mongo_client
+from app.models import (
     Order,
     OrderCreate,
     OrderLineItem,

@@ -2,7 +2,14 @@ from datetime import datetime, timezone
 from decimal import Decimal
 from enum import Enum
 
-from pydantic import BaseModel, ConfigDict, Field, HttpUrl, field_validator
+from pydantic import (
+    BaseModel,
+    ConfigDict,
+    Field,
+    HttpUrl,
+    field_validator,
+    model_validator,
+)
 
 
 class ProductCreate(BaseModel):
@@ -29,11 +36,41 @@ class UserRole(str, Enum):
 class UserCreate(BaseModel):
     name: str = Field(min_length=1, max_length=120)
     email: str = Field(pattern=r"^[^@\s]+@[^@\s]+\.[^@\s]+$", max_length=254)
+    role: UserRole = UserRole.customer
+
+    @field_validator("email", mode="before")
+    @classmethod
+    def normalize_email(cls, email: object) -> object:
+        if isinstance(email, str):
+            return email.strip().lower()
+        return email
+
+
+class UserUpdate(BaseModel):
+    name: str | None = Field(default=None, min_length=1, max_length=120)
+    email: str | None = Field(
+        default=None,
+        pattern=r"^[^@\s]+@[^@\s]+\.[^@\s]+$",
+        max_length=254,
+    )
+    role: UserRole | None = None
+
+    @field_validator("email", mode="before")
+    @classmethod
+    def normalize_email(cls, email: object) -> object:
+        if isinstance(email, str):
+            return email.strip().lower()
+        return email
+
+    @model_validator(mode="after")
+    def require_at_least_one_field(self) -> "UserUpdate":
+        if self.name is None and self.email is None and self.role is None:
+            raise ValueError("Debes indicar al menos un campo para actualizar.")
+        return self
 
 
 class User(UserCreate):
     id: str
-    role: UserRole = UserRole.customer
     created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
     model_config = ConfigDict(from_attributes=True)

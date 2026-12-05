@@ -12,11 +12,11 @@ from bson import ObjectId
 from fastapi import APIRouter, Request
 from fastapi.responses import HTMLResponse, RedirectResponse
 
-from techgear_api.database import get_database
-from techgear_api.models import OrderCreate, OrderItemCreate
-from techgear_api.routers.orders import create_order as create_api_order
-from techgear_api.routers.orders import serialize_order
-from techgear_api.routers.products import serialize_product
+from app.database import get_database
+from app.models import OrderCreate, OrderItemCreate
+from app.routers.orders import create_order as create_api_order
+from app.routers.orders import serialize_order
+from app.routers.products import serialize_product
 
 router = APIRouter(tags=["Tienda web"])
 

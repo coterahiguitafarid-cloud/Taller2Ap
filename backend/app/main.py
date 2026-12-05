@@ -3,14 +3,15 @@ from collections.abc import AsyncIterator
 
 from fastapi import FastAPI, HTTPException, status
 
-from techgear_api.database import (
+from app.database import (
     close_mongo_connection,
     connect_to_mongo,
     get_database,
 )
-from techgear_api.routers.orders import router as orders_router
-from techgear_api.routers.products import router as products_router
-from techgear_api.web import router as web_router
+from app.routers.orders import router as orders_router
+from app.routers.products import router as products_router
+from app.routers.users import router as users_router
+from app.web import router as web_router
 
 
 @asynccontextmanager
@@ -25,13 +26,14 @@ async def lifespan(_: FastAPI) -> AsyncIterator[None]:
 app = FastAPI(
     title="TechGear API",
     description=(
-        "API de catálogo de productos y pedidos de TechGear. "
+        "API de catálogo de productos, usuarios y pedidos de TechGear. "
         "Tienda web disponible en /tienda."
     ),
-    version="0.1.0",
+    version="0.2.0",
     lifespan=lifespan,
 )
 app.include_router(products_router)
+app.include_router(users_router)
 app.include_router(orders_router)
 app.include_router(web_router)
 

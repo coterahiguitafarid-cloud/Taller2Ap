@@ -1,6 +1,6 @@
 import unittest
 
-from techgear_api.web import CART_COOKIE, _cart, decode_cookie, encode_cookie
+from app.web import CART_COOKIE, _cart, decode_cookie, encode_cookie
 
 
 class FakeRequest:

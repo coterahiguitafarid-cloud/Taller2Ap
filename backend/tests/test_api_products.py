@@ -5,8 +5,8 @@ from decimal import Decimal
 from bson import ObjectId
 from bson.decimal128 import Decimal128
 
-from techgear_api.models import ProductCreate
-from techgear_api.routers.products import product_document, serialize_product
+from app.models import ProductCreate
+from app.routers.products import product_document, serialize_product
 
 
 class ProductImageTests(unittest.TestCase):

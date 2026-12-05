@@ -5,8 +5,8 @@ from unittest.mock import patch
 from fastapi import HTTPException
 from fastapi.security import HTTPAuthorizationCredentials
 
-from techgear_api.auth import require_portal_token
-from techgear_api.database import Settings
+from app.auth import require_portal_token
+from app.database import Settings
 
 
 class PortalTokenTests(unittest.TestCase):

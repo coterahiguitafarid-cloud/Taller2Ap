@@ -5,9 +5,9 @@ from bson import ObjectId
 from bson.decimal128 import Decimal128
 from fastapi import APIRouter, Depends, HTTPException, Path, Response, status
 
-from techgear_api.auth import require_portal_token
-from techgear_api.database import get_database
-from techgear_api.models import Product, ProductCreate
+from app.auth import require_portal_token
+from app.database import get_database
+from app.models import Product, ProductCreate
 
 
 router = APIRouter(prefix="/api/products", tags=["Productos"])

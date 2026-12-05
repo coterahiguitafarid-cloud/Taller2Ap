@@ -7,10 +7,16 @@ node_modules/
 __pycache__/
 *.py[cod]
 *.sqlite3
+*.db
 db.sqlite3
 staticfiles/
 structure.sh
 .pytest_cache/
 .mypy_cache/
 .ruff_cache/
+.coverage
+htmlcov/
+*.egg-info/
 *.log
+.DS_Store
+Thumbs.db

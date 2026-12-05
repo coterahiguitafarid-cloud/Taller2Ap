@@ -2,7 +2,7 @@ import asyncio
 import unittest
 
 from fastapi.routing import APIRoute
-from techgear_api.main import app
+from app.main import app
 
 
 class RootRouteTests(unittest.TestCase):
